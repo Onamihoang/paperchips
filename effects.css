@@ -1,0 +1,571 @@
+/* ============================================================
+   PaperChips — Visual Effects Stylesheet
+   Loaded AFTER inline styles to override/enhance them.
+   ============================================================ */
+
+/* ==================== KEYFRAME ANIMATIONS ==================== */
+
+/* Subtle glow pulse for the main paperclip counter */
+@keyframes pulse {
+  0%, 100% {
+    text-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(0, 255, 136, 0.7), 0 0 40px rgba(0, 255, 136, 0.3);
+  }
+}
+
+/* Slide-in from left for new upgrade items */
+@keyframes slideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Fade in for panels */
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Shimmer effect for gold/special elements */
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Scale bounce for numbers changing */
+@keyframes countUp {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Ripple expanding from center for button clicks */
+@keyframes rippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4);
+    opacity: 0;
+  }
+}
+
+/* Moving gradient stripes for progress bars */
+@keyframes progressStripes {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 0;
+  }
+}
+
+/* Progress bar glow pulse */
+@keyframes barGlow {
+  0%, 100% {
+    box-shadow: 0 0 4px rgba(0, 255, 136, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.7);
+  }
+}
+
+/* Stage entering — dramatic zoom and flash */
+@keyframes stageEnterZoom {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+    filter: brightness(3);
+  }
+  40% {
+    transform: scale(1.08);
+    opacity: 1;
+    filter: brightness(2);
+  }
+  70% {
+    transform: scale(0.98);
+    filter: brightness(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
+/* Stage flash overlay */
+@keyframes stageFlash {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Number bump */
+@keyframes numBump {
+  0% {
+    transform: scale(1);
+    color: inherit;
+  }
+  30% {
+    transform: scale(1.3);
+    color: #00ff88;
+  }
+  100% {
+    transform: scale(1);
+    color: inherit;
+  }
+}
+
+/* Float upward and fade out */
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px) scale(0.8);
+  }
+}
+
+/* Toast slide in from right */
+@keyframes toastIn {
+  0% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Toast slide out to right */
+@keyframes toastOut {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+/* Affordable upgrade border pulse */
+@keyframes affordablePulse {
+  0%, 100% {
+    border-color: #333;
+    box-shadow: 0 0 0 rgba(0, 255, 136, 0);
+  }
+  50% {
+    border-color: #00ff88;
+    box-shadow: 0 0 8px rgba(0, 255, 136, 0.3);
+  }
+}
+
+/* ==================== MAIN COUNTER GLOW ==================== */
+
+#paperclip-count {
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+/* ==================== PANELS — ENHANCED ==================== */
+
+.panel {
+  background: linear-gradient(170deg, #161620 0%, #111118 50%, #0e0e14 100%);
+  animation: fadeIn 0.5s ease-out both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.3s ease;
+}
+
+.panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 255, 136, 0.06);
+  border-color: #3a3a4a;
+}
+
+/* Staggered fade-in for panels */
+.columns > div:nth-child(1) .panel { animation-delay: 0s; }
+.columns > div:nth-child(2) .panel { animation-delay: 0.1s; }
+.columns > div:nth-child(3) .panel { animation-delay: 0.2s; }
+
+/* ==================== BUTTON ENHANCEMENTS ==================== */
+
+/* Ripple container setup — all buttons get this */
+button {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ripple pseudo-element */
+button::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(0, 255, 136, 0.3);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+button:active::after {
+  animation: rippleExpand 0.5s ease-out;
+}
+
+/* Main "Make Paperclip" button — gradient background */
+#make-paperclip {
+  background: linear-gradient(135deg, #002a1a 0%, #003d28 40%, #004d32 100%);
+  border: 1px solid #00ff88;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.15), inset 0 1px 0 rgba(0, 255, 136, 0.1);
+  transition: all 0.15s ease, box-shadow 0.3s ease;
+}
+
+#make-paperclip:hover:not(:disabled) {
+  background: linear-gradient(135deg, #003d28 0%, #005538 40%, #006644 100%);
+  box-shadow: 0 0 25px rgba(0, 255, 136, 0.3), inset 0 1px 0 rgba(0, 255, 136, 0.2);
+}
+
+#make-paperclip::after {
+  background: rgba(0, 255, 136, 0.4);
+}
+
+/* Pulsing border for affordable upgrades */
+.upgrade-item.affordable {
+  animation: affordablePulse 2s ease-in-out infinite;
+}
+
+/* Upgrade items slide in */
+.upgrade-item {
+  animation: slideIn 0.3s ease-out both;
+}
+
+.upgrade-item:nth-child(1) { animation-delay: 0s; }
+.upgrade-item:nth-child(2) { animation-delay: 0.05s; }
+.upgrade-item:nth-child(3) { animation-delay: 0.1s; }
+.upgrade-item:nth-child(4) { animation-delay: 0.15s; }
+.upgrade-item:nth-child(5) { animation-delay: 0.2s; }
+
+/* ==================== PROGRESS BAR ENHANCEMENTS ==================== */
+
+.progress-bar .fill {
+  background: linear-gradient(
+    90deg,
+    #00ff88 25%,
+    #00cc6e 25%,
+    #00cc6e 50%,
+    #00ff88 50%,
+    #00ff88 75%,
+    #00cc6e 75%
+  );
+  background-size: 40px 100%;
+  animation: progressStripes 1s linear infinite, barGlow 2s ease-in-out infinite;
+}
+
+/* ==================== STAGE TRANSITION STYLES ==================== */
+
+.stage-entering {
+  animation: stageEnterZoom 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Flash overlay for stage transitions (added dynamically) */
+.stage-flash-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  animation: stageFlash 0.6s ease-out forwards;
+}
+
+/* Stage 2 — blue color scheme */
+.stage-2 header h1 {
+  color: #0088ff;
+  text-shadow: 0 0 10px rgba(0, 136, 255, 0.4);
+}
+
+.stage-2 .panel h2 {
+  color: #0088ff;
+}
+
+.stage-2 .progress-bar .fill {
+  background: linear-gradient(
+    90deg,
+    #0088ff 25%,
+    #0066cc 25%,
+    #0066cc 50%,
+    #0088ff 50%,
+    #0088ff 75%,
+    #0066cc 75%
+  );
+  background-size: 40px 100%;
+  box-shadow: 0 0 8px rgba(0, 136, 255, 0.5);
+}
+
+.stage-2 #make-paperclip {
+  background: linear-gradient(135deg, #001a33 0%, #002d55 40%, #003d70 100%);
+  border-color: #0088ff;
+  color: #0088ff;
+  box-shadow: 0 0 10px rgba(0, 136, 255, 0.15);
+}
+
+.stage-2 #make-paperclip:hover:not(:disabled) {
+  background: linear-gradient(135deg, #002d55 0%, #004080 40%, #005599 100%);
+  box-shadow: 0 0 25px rgba(0, 136, 255, 0.3);
+}
+
+.stage-2 .stage-banner {
+  border-color: #0088ff;
+  background: #000f1a;
+}
+
+.stage-2 .stage-banner h2 {
+  color: #0088ff;
+}
+
+.stage-2 #paperclip-count {
+  animation: none;
+  text-shadow: 0 0 12px rgba(0, 136, 255, 0.4);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+
+.stage-2 button:hover:not(:disabled) {
+  border-color: #0088ff;
+}
+
+/* Stage 3 — purple color scheme */
+.stage-3 header h1 {
+  color: #aa00ff;
+  text-shadow: 0 0 10px rgba(170, 0, 255, 0.4);
+}
+
+.stage-3 .panel h2 {
+  color: #aa00ff;
+}
+
+.stage-3 .progress-bar .fill {
+  background: linear-gradient(
+    90deg,
+    #aa00ff 25%,
+    #8800cc 25%,
+    #8800cc 50%,
+    #aa00ff 50%,
+    #aa00ff 75%,
+    #8800cc 75%
+  );
+  background-size: 40px 100%;
+  box-shadow: 0 0 8px rgba(170, 0, 255, 0.5);
+}
+
+.stage-3 #make-paperclip {
+  background: linear-gradient(135deg, #1a0033 0%, #2d0055 40%, #3d0070 100%);
+  border-color: #aa00ff;
+  color: #aa00ff;
+  box-shadow: 0 0 10px rgba(170, 0, 255, 0.15);
+}
+
+.stage-3 #make-paperclip:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2d0055 0%, #440080 40%, #550099 100%);
+  box-shadow: 0 0 25px rgba(170, 0, 255, 0.3);
+}
+
+.stage-3 .stage-banner {
+  border-color: #aa00ff;
+  background: #0f001a;
+}
+
+.stage-3 .stage-banner h2 {
+  color: #aa00ff;
+}
+
+.stage-3 #paperclip-count {
+  text-shadow: 0 0 12px rgba(170, 0, 255, 0.4);
+}
+
+.stage-3 button:hover:not(:disabled) {
+  border-color: #aa00ff;
+}
+
+/* ==================== NUMBER CHANGE ANIMATION ==================== */
+
+.num-bump {
+  display: inline-block;
+  animation: numBump 0.35s ease-out;
+}
+
+/* ==================== PARTICLE CANVAS OVERLAY ==================== */
+
+#particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Ensure game content renders above the canvas */
+#game-container {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== FLOATING TEXT ANIMATION ==================== */
+
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  font-size: 1.1em;
+  white-space: nowrap;
+  z-index: 1000;
+  animation: floatUp 1.2s ease-out forwards;
+  text-shadow: 0 0 6px currentColor;
+}
+
+/* ==================== ACHIEVEMENT TOAST ==================== */
+
+.toast {
+  position: fixed;
+  right: 20px;
+  top: 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #00ff88;
+  border-left: 4px solid #00ff88;
+  border-radius: 8px;
+  padding: 14px 20px;
+  min-width: 280px;
+  max-width: 380px;
+  z-index: 10000;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 255, 136, 0.15);
+  animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  font-family: 'Courier New', monospace;
+}
+
+.toast.toast-exit {
+  animation: toastOut 0.35s ease-in forwards;
+}
+
+.toast .toast-title {
+  color: #00ff88;
+  font-weight: bold;
+  font-size: 0.95em;
+  margin-bottom: 4px;
+}
+
+.toast .toast-desc {
+  color: #aaa;
+  font-size: 0.8em;
+  line-height: 1.3;
+}
+
+/* Shimmer effect on toast title */
+.toast .toast-title {
+  background: linear-gradient(
+    90deg,
+    #00ff88 0%,
+    #88ffcc 40%,
+    #00ff88 80%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Toast stacking — offset subsequent toasts */
+.toast:nth-of-type(2) { top: 90px; }
+.toast:nth-of-type(3) { top: 160px; }
+.toast:nth-of-type(4) { top: 230px; }
+
+/* ==================== MATRIX BACKGROUND (toggled via JS) ==================== */
+
+#matrix-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+}
+
+/* ==================== SCREEN SHAKE ==================== */
+
+@keyframes shake-light {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-2px, 1px); }
+  20% { transform: translate(2px, -1px); }
+  30% { transform: translate(-1px, 2px); }
+  40% { transform: translate(1px, -2px); }
+  50% { transform: translate(-2px, 0px); }
+  60% { transform: translate(2px, 1px); }
+  70% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 2px); }
+  90% { transform: translate(0px, -1px); }
+}
+
+@keyframes shake-heavy {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-6px, 3px); }
+  20% { transform: translate(5px, -4px); }
+  30% { transform: translate(-4px, 6px); }
+  40% { transform: translate(6px, -2px); }
+  50% { transform: translate(-3px, 5px); }
+  60% { transform: translate(4px, -6px); }
+  70% { transform: translate(-5px, 2px); }
+  80% { transform: translate(3px, 4px); }
+  90% { transform: translate(-2px, -3px); }
+}
+
+.shake-light {
+  animation: shake-light 0.4s ease-out;
+}
+
+.shake-heavy {
+  animation: shake-heavy 0.6s ease-out;
+}

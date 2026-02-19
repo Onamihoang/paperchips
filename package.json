@@ -1,0 +1,20 @@
+{
+  "name": "paperchips",
+  "version": "1.0.0",
+  "description": "PaperChips - Universal Paperclips Clone",
+  "scripts": {
+    "test": "jest --verbose",
+    "test:unit": "jest --verbose tests/unit/",
+    "test:e2e": "npx playwright test",
+    "test:coverage": "jest --coverage tests/unit/",
+    "test:all": "npm run test:unit && npm run test:e2e"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "jest": "^30.2.0",
+    "puppeteer": "^24.37.4"
+  }
+}

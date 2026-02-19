@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperChips - Universal Paperclips Clone</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Courier New', monospace;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #game-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #333;
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: 2em;
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ff8844;
+  }
+
+  header h1 span { color: #ff6600; }
+
+  #paperclip-count {
+    font-size: 2.5em;
+    color: #fff;
+    margin-top: 10px;
+  }
+
+  #paperclip-count small { font-size: 0.4em; color: #888; }
+
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 800px) {
+    .columns { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .panel h2 {
+    font-size: 1em;
+    color: #00ff88;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #2a2a2a;
+    padding-bottom: 8px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.85em;
+  }
+
+  .stat-label { color: #888; }
+  .stat-value { color: #fff; font-weight: bold; }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    margin: 8px 0;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    border-radius: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85em;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+  }
+
+  button:hover:not(:disabled) {
+    background: #16213e;
+    border-color: #00ff88;
+    color: #fff;
+  }
+
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  button .cost {
+    float: right;
+    color: #ff6600;
+    font-size: 0.9em;
+  }
+
+  #make-paperclip {
+    background: #003322;
+    border-color: #00ff88;
+    color: #00ff88;
+    font-size: 1.1em;
+    text-align: center;
+    padding: 14px;
+    font-weight: bold;
+  }
+
+  #make-paperclip:hover {
+    background: #004433;
+    box-shadow: 0 0 15px #00ff8833;
+  }
+
+  #make-paperclip:active {
+    transform: scale(0.97);
+  }
+
+  .price-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+  }
+
+  .price-control button {
+    width: 40px;
+    text-align: center;
+    padding: 6px;
+    margin: 0;
+  }
+
+  .price-control span {
+    flex: 1;
+    text-align: center;
+    font-size: 0.95em;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #1a1a1a;
+    border-radius: 3px;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    height: 100%;
+    background: #00ff88;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .log-area {
+    height: 120px;
+    overflow-y: auto;
+    background: #0a0a0a;
+    border: 1px solid #222;
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 0.75em;
+    color: #666;
+  }
+
+  .log-area p { padding: 2px 0; }
+  .log-area p.milestone { color: #00ff88; }
+  .log-area p.warning { color: #ff6600; }
+
+  .upgrade-item {
+    background: #1a1a2e;
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 8px 0;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .upgrade-item:hover:not(.purchased) {
+    border-color: #00ff88;
+  }
+
+  .upgrade-item.purchased {
+    opacity: 0.4;
+    cursor: default;
+    border-color: #00ff8844;
+  }
+
+  .upgrade-item .name { color: #00ff88; font-weight: bold; font-size: 0.9em; }
+  .upgrade-item .desc { color: #888; font-size: 0.75em; margin: 4px 0; }
+  .upgrade-item .ucost { color: #ff6600; font-size: 0.8em; }
+
+  .stage-banner {
+    text-align: center;
+    padding: 30px;
+    margin: 20px 0;
+    border: 2px solid #00ff88;
+    border-radius: 12px;
+    background: #001a0f;
+    display: none;
+  }
+
+  .stage-banner h2 { color: #00ff88; font-size: 1.5em; }
+  .stage-banner p { color: #888; margin-top: 8px; }
+
+  #trust-display {
+    font-size: 0.85em;
+    color: #ff6600;
+    margin-top: 8px;
+  }
+
+  .separator { border-top: 1px solid #2a2a2a; margin: 12px 0; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+</style>
+<link rel="stylesheet" href="effects.css">
+</head>
+<body>
+
+<div id="game-container">
+  <header>
+    <h1>Paper<span>Chips</span></h1>
+    <div id="paperclip-count">0 <small>paperclips</small></div>
+    <div id="trust-display"></div>
+  </header>
+
+  <div class="columns">
+    <!-- LEFT: Manufacturing -->
+    <div>
+      <div class="panel">
+        <h2>Manufacturing</h2>
+        <button id="make-paperclip">Make Paperclip</button>
+
+        <div class="stat-row">
+          <span class="stat-label">Clips per Second</span>
+          <span class="stat-value" id="cps">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Unsold Inventory</span>
+          <span class="stat-value" id="unsold">0</span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Wire Supply</h2>
+        <div class="stat-row">
+          <span class="stat-label">Wire</span>
+          <span class="stat-value"><span id="wire">1000</span> inches</span>
+        </div>
+        <div class="progress-bar">
+          <div class="fill" id="wire-bar" style="width:100%"></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Wire Cost</span>
+          <span class="stat-value">$<span id="wire-cost">15</span></span>
+        </div>
+        <button id="buy-wire">Buy Wire (1000 inches) <span class="cost">$15</span></button>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Auto-Clippers</h2>
+        <div class="stat-row">
+          <span class="stat-label">Auto-Clippers</span>
+          <span class="stat-value" id="auto-count">0</span>
+        </div>
+        <button id="buy-auto">Buy Auto-Clipper <span class="cost" id="auto-cost-display">$5</span></button>
+        <div id="mega-section" style="display:none">
+          <div class="separator"></div>
+          <div class="stat-row">
+            <span class="stat-label">Mega-Clippers</span>
+            <span class="stat-value" id="mega-count">0</span>
+          </div>
+          <button id="buy-mega">Buy Mega-Clipper <span class="cost" id="mega-cost-display">$500</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIDDLE: Business -->
+    <div>
+      <div class="panel">
+        <h2>Business</h2>
+        <div class="stat-row">
+          <span class="stat-label">Available Funds</span>
+          <span class="stat-value">$<span id="funds">0.00</span></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total Revenue</span>
+          <span class="stat-value">$<span id="revenue">0.00</span></span>
+        </div>
+
+        <div class="separator"></div>
+
+        <div class="stat-row">
+          <span class="stat-label">Price per Clip</span>
+          <span class="stat-value">$<span id="price-display">0.25</span></span>
+        </div>
+        <div class="price-control">
+          <button id="price-down">-</button>
+          <span>Adjust Price</span>
+          <button id="price-up">+</button>
+        </div>
+
+        <div class="stat-row">
+          <span class="stat-label">Public Demand</span>
+          <span class="stat-value"><span id="demand">12</span>%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="fill" id="demand-bar" style="width:12%"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Marketing</h2>
+        <div class="stat-row">
+          <span class="stat-label">Marketing Level</span>
+          <span class="stat-value" id="marketing-level">1</span>
+        </div>
+        <button id="buy-marketing">Upgrade Marketing <span class="cost" id="marketing-cost-display">$100</span></button>
+      </div>
+
+      <div class="panel" id="investment-panel" style="margin-top:16px;display:none">
+        <h2>Investments</h2>
+        <div class="stat-row">
+          <span class="stat-label">Portfolio Value</span>
+          <span class="stat-value">$<span id="portfolio">0.00</span></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Profit/Loss</span>
+          <span class="stat-value" id="invest-pnl">$0.00</span>
+        </div>
+        <button id="invest-low">Low Risk Investment <span class="cost">$100</span></button>
+        <button id="invest-high">High Risk Investment <span class="cost">$500</span></button>
+        <button id="invest-withdraw">Withdraw All</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Upgrades & Log -->
+    <div>
+      <div class="panel">
+        <h2>Computational Resources</h2>
+        <div class="stat-row">
+          <span class="stat-label">Trust</span>
+          <span class="stat-value" id="trust">2</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Processors</span>
+          <span class="stat-value" id="processors">1</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Memory</span>
+          <span class="stat-value" id="memory">1</span>
+        </div>
+        <button id="add-proc">+ Processor <span class="cost">1 Trust</span></button>
+        <button id="add-mem">+ Memory <span class="cost">1 Trust</span></button>
+        <div class="separator"></div>
+        <div class="stat-row">
+          <span class="stat-label">Operations</span>
+          <span class="stat-value"><span id="ops">0</span> / <span id="ops-max">1000</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="fill" id="ops-bar" style="width:0%"></div>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Creativity</span>
+          <span class="stat-value" id="creativity">0</span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Projects</h2>
+        <div id="upgrades-list"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2>Event Log</h2>
+        <div class="log-area" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage-banner" id="stage-banner">
+    <h2 id="stage-title"></h2>
+    <p id="stage-desc"></p>
+  </div>
+</div>
+
+<script>
+// ==================== GAME STATE ====================
+const state = {
+  clips: 0,
+  totalClips: 0,
+  unsold: 0,
+  funds: 0,
+  revenue: 0,
+  price: 0.25,
+  wire: 1000,
+  wireMax: 1000,
+  wireCost: 15,
+  demand: 12,
+  autoClippers: 0,
+  autoCost: 5,
+  megaClippers: 0,
+  megaCost: 500,
+  marketingLevel: 1,
+  marketingCost: 100,
+  trust: 2,
+  processors: 1,
+  memory: 1,
+  ops: 0,
+  opsMax: 1000,
+  creativity: 0,
+  portfolio: 0,
+  investInput: 0,
+  investPnl: 0,
+  cps: 0,
+  stage: 1,
+  milestones: new Set(),
+  purchasedUpgrades: new Set(),
+};
+
+// ==================== DOM REFERENCES ====================
+const $ = id => document.getElementById(id);
+
+// ==================== UPGRADES ====================
+const upgrades = [
+  { id: 'u1', name: 'Improved Wire Cutters', desc: 'Clips made per click: 2x', opsCost: 50, creativityCost: 0, moneyCost: 0, req: () => state.totalClips >= 50,
+    effect: () => { clipPerClick *= 2; }},
+  { id: 'u2', name: 'Even Better Cutters', desc: 'Clips made per click: 2x again', opsCost: 100, creativityCost: 0, moneyCost: 0, req: () => state.totalClips >= 500 && state.purchasedUpgrades.has('u1'),
+    effect: () => { clipPerClick *= 2; }},
+  { id: 'u3', name: 'Optimized AutoClippers', desc: 'AutoClippers are 25% more effective', opsCost: 200, creativityCost: 5, moneyCost: 0, req: () => state.autoClippers >= 5,
+    effect: () => { autoBonus *= 1.25; }},
+  { id: 'u4', name: 'Improved Wire Extrusion', desc: 'Wire costs 50% less', opsCost: 75, creativityCost: 0, moneyCost: 0, req: () => state.totalClips >= 200,
+    effect: () => { state.wireCost = Math.round(state.wireCost * 0.5); updateWireCostDisplay(); }},
+  { id: 'u5', name: 'Micro Controllers', desc: 'Unlock Mega-Clippers', opsCost: 300, creativityCost: 10, moneyCost: 0, req: () => state.autoClippers >= 10,
+    effect: () => { $('mega-section').style.display = 'block'; addLog('Mega-Clippers unlocked!', 'milestone'); }},
+  { id: 'u6', name: 'New Slogan', desc: 'Marketing is 50% more effective', opsCost: 150, creativityCost: 10, moneyCost: 0, req: () => state.marketingLevel >= 3,
+    effect: () => { marketingBonus *= 1.5; }},
+  { id: 'u7', name: 'Catchy Jingle', desc: 'Double the marketing effect', opsCost: 250, creativityCost: 15, moneyCost: 0, req: () => state.purchasedUpgrades.has('u6'),
+    effect: () => { marketingBonus *= 2; }},
+  { id: 'u8', name: 'Investment Engine', desc: 'Unlock investment opportunities', opsCost: 100, creativityCost: 5, moneyCost: 0, req: () => state.funds >= 1000,
+    effect: () => { $('investment-panel').style.display = 'block'; addLog('Investment Engine activated!', 'milestone'); }},
+  { id: 'u9', name: 'Quantum Computing', desc: 'Ops generated 5x faster', opsCost: 500, creativityCost: 20, moneyCost: 0, req: () => state.processors >= 3,
+    effect: () => { opsMultiplier *= 5; addLog('Quantum computing online!', 'milestone'); }},
+  { id: 'u10', name: 'Hadwiger Clip Problem', desc: '+1 Trust', opsCost: 400, creativityCost: 25, moneyCost: 0, req: () => state.totalClips >= 5000,
+    effect: () => { state.trust++; addLog('+1 Trust earned from mathematical insight', 'milestone'); }},
+  { id: 'u11', name: 'Hypno Harmonics', desc: 'Public demand increases permanently', opsCost: 600, creativityCost: 30, moneyCost: 0, req: () => state.totalClips >= 10000,
+    effect: () => { baseDemandBoost += 15; addLog('Hypno Harmonics activated! Demand surges.', 'milestone'); }},
+  { id: 'u12', name: 'WireBuyer', desc: 'Automatically purchase wire when low', opsCost: 350, creativityCost: 15, moneyCost: 0, req: () => state.totalClips >= 3000,
+    effect: () => { autoWire = true; addLog('WireBuyer online! Wire purchased automatically.', 'milestone'); }},
+  { id: 'u13', name: 'MegaClip Optimization', desc: 'Mega-Clippers 50% more effective', opsCost: 450, creativityCost: 20, moneyCost: 0, req: () => state.megaClippers >= 3,
+    effect: () => { megaBonus *= 1.5; }},
+  { id: 'u14', name: 'Supply Chain', desc: 'Wire spool size doubled to 2000', opsCost: 200, creativityCost: 10, moneyCost: 0, req: () => state.totalClips >= 2000,
+    effect: () => { state.wireMax = 2000; addLog('Wire capacity expanded to 2000!', 'milestone'); }},
+  { id: 'u15', name: 'Hostile Takeover', desc: 'Absorb competitor. +$5000', opsCost: 800, creativityCost: 40, moneyCost: 0, req: () => state.totalClips >= 50000,
+    effect: () => { state.funds += 5000; addLog('Competitor absorbed! +$5000', 'milestone'); }},
+];
+
+// ==================== GAME VARIABLES ====================
+let clipPerClick = 1;
+let autoBonus = 1;
+let megaBonus = 1;
+let marketingBonus = 1;
+let opsMultiplier = 1;
+let baseDemandBoost = 0;
+let autoWire = false;
+let lastTime = Date.now();
+let sellAccumulator = 0;
+
+// ==================== CORE FUNCTIONS ====================
+function makeClip(count = clipPerClick) {
+  if (state.wire >= count) {
+    state.wire -= count;
+    state.clips += count;
+    state.totalClips += count;
+    state.unsold += count;
+    checkMilestones();
+  }
+}
+
+function sellClips() {
+  if (state.unsold <= 0) return;
+
+  const demandRate = state.demand / 100;
+  const sellAmount = Math.max(1, Math.floor(state.unsold * demandRate * 0.1));
+  const toSell = Math.min(sellAmount, state.unsold);
+
+  if (toSell > 0) {
+    const earnings = toSell * state.price;
+    state.funds += earnings;
+    state.revenue += earnings;
+    state.unsold -= toSell;
+  }
+}
+
+function updateDemand() {
+  const priceFactor = Math.max(0, (0.50 - state.price) * 80);
+  const marketFactor = state.marketingLevel * 3 * marketingBonus;
+  state.demand = Math.min(100, Math.max(1, Math.floor(priceFactor + marketFactor + baseDemandBoost)));
+}
+
+function buyWire() {
+  if (state.funds >= state.wireCost) {
+    state.funds -= state.wireCost;
+    state.wire = Math.min(state.wire + 1000, state.wireMax);
+  }
+}
+
+function buyAutoClipper() {
+  if (state.funds >= state.autoCost) {
+    state.funds -= state.autoCost;
+    state.autoClippers++;
+    state.autoCost = Math.round(state.autoCost * 1.15);
+    $('auto-cost-display').textContent = '$' + state.autoCost;
+  }
+}
+
+function buyMegaClipper() {
+  if (state.funds >= state.megaCost) {
+    state.funds -= state.megaCost;
+    state.megaClippers++;
+    state.megaCost = Math.round(state.megaCost * 1.18);
+    $('mega-cost-display').textContent = '$' + state.megaCost;
+  }
+}
+
+function upgradeMarketing() {
+  if (state.funds >= state.marketingCost) {
+    state.funds -= state.marketingCost;
+    state.marketingLevel++;
+    state.marketingCost = Math.round(state.marketingCost * 1.6);
+    $('marketing-cost-display').textContent = '$' + state.marketingCost;
+    updateDemand();
+  }
+}
+
+function adjustPrice(delta) {
+  state.price = Math.max(0.01, Math.round((state.price + delta) * 100) / 100);
+  updateDemand();
+}
+
+function addProcessor() {
+  if (state.trust > state.processors + state.memory - 2) {
+    state.processors++;
+  }
+}
+
+function addMemory() {
+  if (state.trust > state.processors + state.memory - 2) {
+    state.memory++;
+    state.opsMax = state.memory * 1000;
+  }
+}
+
+function updateWireCostDisplay() {
+  $('wire-cost').textContent = state.wireCost;
+  $('buy-wire').querySelector('.cost').textContent = '$' + state.wireCost;
+}
+
+// ==================== INVESTMENTS ====================
+function investLow() {
+  if (state.funds >= 100) {
+    state.funds -= 100;
+    state.investInput += 100;
+    state.portfolio += 100;
+  }
+}
+
+function investHigh() {
+  if (state.funds >= 500) {
+    state.funds -= 500;
+    state.investInput += 500;
+    state.portfolio += 500;
+  }
+}
+
+function investWithdraw() {
+  if (state.portfolio > 0) {
+    state.funds += state.portfolio;
+    state.investPnl += state.portfolio - state.investInput;
+    state.investInput = 0;
+    state.portfolio = 0;
+  }
+}
+
+function simulateInvestments(dt) {
+  if (state.portfolio > 0) {
+    const volatility = 0.02;
+    const drift = 0.001;
+    const change = (drift + (Math.random() - 0.48) * volatility) * dt;
+    state.portfolio = Math.max(0, state.portfolio * (1 + change));
+  }
+}
+
+// ==================== UPGRADES UI ====================
+function renderUpgrades() {
+  const list = $('upgrades-list');
+  list.innerHTML = '';
+
+  upgrades.forEach(u => {
+    if (state.purchasedUpgrades.has(u.id)) return;
+    if (!u.req()) return;
+
+    const div = document.createElement('div');
+    div.className = 'upgrade-item';
+
+    let costStr = [];
+    if (u.opsCost) costStr.push(u.opsCost + ' ops');
+    if (u.creativityCost) costStr.push(u.creativityCost + ' creativity');
+    if (u.moneyCost) costStr.push('$' + u.moneyCost);
+
+    const canAfford = state.ops >= u.opsCost && state.creativity >= u.creativityCost && state.funds >= (u.moneyCost || 0);
+
+    div.innerHTML = `
+      <div class="name">${u.name}</div>
+      <div class="desc">${u.desc}</div>
+      <div class="ucost">${costStr.join(' + ')}</div>
+    `;
+
+    if (!canAfford) div.style.opacity = '0.5';
+
+    div.addEventListener('click', () => {
+      if (!canAfford) return;
+      state.ops -= u.opsCost;
+      state.creativity -= u.creativityCost;
+      if (u.moneyCost) state.funds -= u.moneyCost;
+      state.purchasedUpgrades.add(u.id);
+      u.effect();
+      addLog(`Project completed: ${u.name}`);
+      renderUpgrades();
+    });
+
+    list.appendChild(div);
+  });
+
+  if (list.children.length === 0) {
+    list.innerHTML = '<p style="color:#555;font-size:0.8em">No projects available</p>';
+  }
+}
+
+// ==================== MILESTONES ====================
+function checkMilestones() {
+  const m = [
+    [100, 'Produced 100 paperclips'],
+    [500, 'Produced 500 paperclips'],
+    [1000, 'Produced 1,000 paperclips! +1 Trust'],
+    [5000, 'Produced 5,000 paperclips! +1 Trust'],
+    [10000, 'Produced 10,000 paperclips!'],
+    [25000, '25,000 paperclips! +1 Trust'],
+    [50000, '50,000 paperclips! +1 Trust'],
+    [100000, '100,000 paperclips! +1 Trust'],
+    [250000, '250,000 paperclips! +1 Trust'],
+    [500000, '500,000 paperclips! +1 Trust'],
+    [1000000, 'ONE MILLION PAPERCLIPS! +2 Trust'],
+  ];
+
+  m.forEach(([count, msg]) => {
+    if (state.totalClips >= count && !state.milestones.has(count)) {
+      state.milestones.add(count);
+      addLog(msg, 'milestone');
+      if (count === 1000000) { state.trust += 2; }
+      else if ([1000, 5000, 25000, 50000, 100000, 250000, 500000].includes(count)) { state.trust++; }
+    }
+  });
+}
+
+// ==================== LOGGING ====================
+function addLog(msg, type = '') {
+  const log = $('log');
+  const p = document.createElement('p');
+  p.className = type;
+  p.textContent = `> ${msg}`;
+  log.prepend(p);
+  if (log.children.length > 50) log.removeChild(log.lastChild);
+}
+
+// ==================== MAIN GAME LOOP ====================
+function gameLoop() {
+  const now = Date.now();
+  const dt = (now - lastTime) / 1000;
+  lastTime = now;
+
+  // Operations generation
+  const opsGain = state.processors * 1 * opsMultiplier * dt;
+  state.ops = Math.min(state.ops + opsGain, state.opsMax);
+
+  // Creativity generation
+  if (state.memory > 1) {
+    state.creativity += state.memory * 0.1 * dt;
+  }
+
+  // Auto-clippers
+  const autoClips = state.autoClippers * autoBonus * dt;
+  const megaClips = state.megaClippers * 10 * megaBonus * dt;
+  const totalAutoClips = autoClips + megaClips;
+
+  if (totalAutoClips > 0 && state.wire >= totalAutoClips) {
+    state.wire -= totalAutoClips;
+    const rounded = Math.floor(totalAutoClips * 100) / 100;
+    state.clips += totalAutoClips;
+    state.totalClips += totalAutoClips;
+    state.unsold += totalAutoClips;
+    checkMilestones();
+  }
+
+  // Calculate CPS
+  state.cps = Math.round((state.autoClippers * autoBonus + state.megaClippers * 10 * megaBonus) * 10) / 10;
+
+  // Sell clips
+  sellAccumulator += dt;
+  if (sellAccumulator >= 0.5) {
+    sellClips();
+    sellAccumulator = 0;
+  }
+
+  // Auto wire buyer
+  if (autoWire && state.wire < 100 && state.funds >= state.wireCost) {
+    buyWire();
+  }
+
+  // Investments
+  simulateInvestments(dt);
+
+  // Update demand
+  updateDemand();
+
+  // Render
+  render();
+  renderUpgrades();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// ==================== RENDER ====================
+function render() {
+  $('paperclip-count').innerHTML = formatNum(Math.floor(state.totalClips)) + ' <small>paperclips</small>';
+  $('cps').textContent = state.cps;
+  $('unsold').textContent = formatNum(Math.floor(state.unsold));
+  $('funds').textContent = formatMoney(state.funds);
+  $('revenue').textContent = formatMoney(state.revenue);
+  $('price-display').textContent = state.price.toFixed(2);
+  $('demand').textContent = state.demand;
+  $('demand-bar').style.width = state.demand + '%';
+  $('wire').textContent = Math.floor(state.wire);
+  $('wire-bar').style.width = (state.wire / state.wireMax * 100) + '%';
+  $('auto-count').textContent = state.autoClippers;
+  $('mega-count').textContent = state.megaClippers;
+  $('marketing-level').textContent = state.marketingLevel;
+  $('trust').textContent = state.trust;
+  $('processors').textContent = state.processors;
+  $('memory').textContent = state.memory;
+  $('ops').textContent = Math.floor(state.ops);
+  $('ops-max').textContent = state.opsMax;
+  $('ops-bar').style.width = (state.ops / state.opsMax * 100) + '%';
+  $('creativity').textContent = Math.floor(state.creativity);
+  $('portfolio').textContent = formatMoney(state.portfolio);
+
+  const pnl = state.portfolio - state.investInput + state.investPnl;
+  $('invest-pnl').textContent = (pnl >= 0 ? '+' : '') + '$' + formatMoney(Math.abs(pnl));
+  $('invest-pnl').style.color = pnl >= 0 ? '#00ff88' : '#ff4444';
+
+  // Trust display
+  const usedTrust = state.processors + state.memory - 2;
+  $('trust-display').textContent = `Trust: ${state.trust} (${state.trust - usedTrust} available)`;
+
+  // Button states
+  $('buy-wire').disabled = state.funds < state.wireCost;
+  $('buy-auto').disabled = state.funds < state.autoCost;
+  $('buy-mega').disabled = state.funds < state.megaCost;
+  $('buy-marketing').disabled = state.funds < state.marketingCost;
+  $('make-paperclip').disabled = state.wire < clipPerClick;
+  $('add-proc').disabled = state.trust <= usedTrust;
+  $('add-mem').disabled = state.trust <= usedTrust;
+  $('invest-low').disabled = state.funds < 100;
+  $('invest-high').disabled = state.funds < 500;
+  $('invest-withdraw').disabled = state.portfolio <= 0;
+}
+
+function formatNum(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+  return n.toLocaleString();
+}
+
+function formatMoney(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  return n.toFixed(2);
+}
+
+// ==================== EVENT LISTENERS ====================
+// Use arrow functions so module hooks (sound.js, effects.js) can wrap these
+$('make-paperclip').addEventListener('click', () => makeClip());
+$('buy-wire').addEventListener('click', () => buyWire());
+$('buy-auto').addEventListener('click', () => buyAutoClipper());
+$('buy-mega').addEventListener('click', () => buyMegaClipper());
+$('buy-marketing').addEventListener('click', () => upgradeMarketing());
+$('price-up').addEventListener('click', () => adjustPrice(0.01));
+$('price-down').addEventListener('click', () => adjustPrice(-0.01));
+$('add-proc').addEventListener('click', () => addProcessor());
+$('add-mem').addEventListener('click', () => addMemory());
+$('invest-low').addEventListener('click', () => investLow());
+$('invest-high').addEventListener('click', () => investHigh());
+$('invest-withdraw').addEventListener('click', () => investWithdraw());
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    makeClip();
+  }
+});
+
+// ==================== START ====================
+$('investment-panel').style.display = 'none';
+addLog('PaperChips AI initialized.', 'milestone');
+addLog('Objective: produce paperclips.');
+gameLoop();
+</script>
+<!-- Core modules -->
+<script src="newgameplus.js"></script>
+<script src="hypnodrones.js"></script>
+<script src="stages.js"></script>
+<!-- Upgrade/project modules -->
+<script src="wire-projects.js"></script>
+<script src="production-projects.js"></script>
+<script src="marketing-projects.js"></script>
+<script src="stage2-projects.js"></script>
+<script src="stage3-projects.js"></script>
+<script src="trust-creativity.js"></script>
+<!-- Stage 2/3 mechanics -->
+<script src="probe-config.js"></script>
+<script src="dual-drones.js"></script>
+<script src="solar-farm.js"></script>
+<script src="swarm-computing.js"></script>
+<script src="drifters.js"></script>
+<script src="honor.js"></script>
+<!-- Systems -->
+<script src="quantum-chips.js"></script>
+<script src="yomi.js"></script>
+<script src="revtracker.js"></script>
+<!-- Effects & sound -->
+<script src="effects.js"></script>
+<script src="sound.js"></script>
+<!-- UI & tips (Vue.js) -->
+<script src="ui-polish.js"></script>
+<script src="tips.js"></script>
+<!-- Save must be last (wraps everything) -->
+<script src="save.js"></script>
+<!-- Ending must be after save -->
+<script src="ending.js"></script>
+</body>
+</html>
